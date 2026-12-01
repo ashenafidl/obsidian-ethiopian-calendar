@@ -1,0 +1,85 @@
+import { type App, Notice, type PaneType, type TFile, type WorkspaceLeaf, moment } from 'obsidian';
+import {
+	DailyNotesFolderMissingError,
+	appHasDailyNotesPluginLoaded,
+	createDailyNote,
+	getAllDailyNotes,
+	getDailyNote,
+} from 'obsidian-daily-notes-interface';
+import { templateContext } from './commands/insert';
+import type { EthiopianCalendarSettings } from './settings';
+import { type SimpleDate, dateForEthiopianDay, toGregorian } from './utils/date-format';
+import { resolveTemplate, scanTemplate } from './utils/template';
+
+function momentFor(eth: SimpleDate) {
+	const g = toGregorian(eth);
+	return moment({ year: g.year, month: g.month - 1, day: g.day });
+}
+
+function findDailyNote(date: ReturnType<typeof moment>): TFile | null {
+	try {
+		return getDailyNote(date, getAllDailyNotes());
+	} catch (e) {
+		// No daily notes folder yet: nothing exists, createDailyNote will make the folder.
+		if (e instanceof DailyNotesFolderMissingError) return null;
+		throw e;
+	}
+}
+
+/**
+ * Returns a lookup for whether an Ethiopian day has a daily note. Scans the daily
+ * notes folder once, so build one per render rather than per day.
+ */
+export function dailyNoteLookup(): (eth: SimpleDate) => boolean {
+	if (!appHasDailyNotesPluginLoaded()) return () => false;
+	let notes: Record<string, TFile>;
+	try {
+		notes = getAllDailyNotes();
+	} catch (e) {
+		if (e instanceof DailyNotesFolderMissingError) return () => false;
+		throw e;
+	}
+	return (eth) => getDailyNote(momentFor(eth), notes) !== null;
+}
+
+/** Resolves our `{{ethiopian…}}` placeholders in a freshly created note, dated to the note's day. */
+async function resolveEthiopianVariables(app: App, file: TFile, eth: SimpleDate, settings: EthiopianCalendarSettings) {
+	const ctx = templateContext(settings, dateForEthiopianDay(eth));
+	await app.vault.process(file, (text) => {
+		const { replacements, unknown } = scanTemplate(text, ctx);
+		if (unknown.length > 0) {
+			console.warn('[ethiopian-calendar] Unsupported template variables left unchanged:', unknown);
+			new Notice(`Unsupported variable left unchanged: ${[...new Set(unknown)].join(', ')}`);
+		}
+		return replacements.length > 0 ? resolveTemplate(text, ctx) : text;
+	});
+}
+
+/**
+ * Opens the daily note for an Ethiopian day, creating it first from the user's
+ * Daily notes (or Periodic Notes) folder, format and template if it doesn't exist.
+ */
+export async function openDailyNote(
+	app: App,
+	eth: SimpleDate,
+	settings: EthiopianCalendarSettings,
+	paneType: PaneType | boolean,
+	calendarLeaf?: WorkspaceLeaf,
+): Promise<void> {
+	if (!appHasDailyNotesPluginLoaded()) {
+		new Notice('Enable the daily notes core plugin to open daily notes from the calendar.');
+		return;
+	}
+	const date = momentFor(eth);
+	let file = findDailyNote(date);
+	if (!file) {
+		file = (await createDailyNote(date)) ?? null;
+		if (!file) return; // The library already showed a notice.
+		await resolveEthiopianVariables(app, file, eth, settings);
+	}
+
+	let leaf = app.workspace.getLeaf(paneType);
+	// Never navigate the calendar itself away; open beside it instead.
+	if (leaf === calendarLeaf) leaf = app.workspace.getLeaf('tab');
+	await leaf.openFile(file, { active: true });
+}

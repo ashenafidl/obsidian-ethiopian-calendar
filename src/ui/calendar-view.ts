@@ -1,4 +1,5 @@
-import { ButtonComponent, ExtraButtonComponent, ItemView, type WorkspaceLeaf } from 'obsidian';
+import { ButtonComponent, ExtraButtonComponent, ItemView, Keymap, Notice, type TAbstractFile, type WorkspaceLeaf, debounce } from 'obsidian';
+import { dailyNoteLookup, openDailyNote } from '../daily-notes';
 import type EthiopianCalendarPlugin from '../main';
 import { type CalendarCell, type CalendarMonth, buildMonth, sameDate, shiftDays, shiftMonths, shiftYears } from '../utils/calendar';
 import {
@@ -25,6 +26,12 @@ function decodeDate(value: string | undefined): SimpleDate | null {
 export class CalendarView extends ItemView {
 	private today: SimpleDate = toEthiopian(new Date());
 	private selected: SimpleDate = this.today;
+	/** Re-renders after vault changes, keeping keyboard focus if the calendar had it. */
+	private readonly refreshNotes = debounce(
+		() => this.render(this.contentEl.contains(activeDocument.activeElement)),
+		250,
+		true,
+	);
 
 	constructor(
 		leaf: WorkspaceLeaf,
@@ -61,10 +68,18 @@ export class CalendarView extends ItemView {
 				}
 			}, 60_000),
 		);
+		// Keep the daily note indicators current as notes are created, deleted or renamed.
+		const onFileChange = (file: TAbstractFile) => {
+			if (file.path.endsWith('.md')) this.refreshNotes();
+		};
+		this.registerEvent(this.app.vault.on('create', onFileChange));
+		this.registerEvent(this.app.vault.on('delete', onFileChange));
+		this.registerEvent(this.app.vault.on('rename', onFileChange));
 		this.render();
 	}
 
 	async onClose(): Promise<void> {
+		this.refreshNotes.cancel();
 		this.contentEl.empty();
 	}
 
@@ -90,7 +105,15 @@ export class CalendarView extends ItemView {
 	private onDayClick(evt: MouseEvent): void {
 		const target = evt.target instanceof HTMLElement ? evt.target.closest<HTMLElement>('[data-date]') : null;
 		const date = decodeDate(target?.dataset.date);
-		if (date) this.select(date);
+		if (!date) return;
+		this.select(date);
+		if (this.plugin.settings.openDailyNotes) {
+			// Ctrl/Cmd-click opens in a new tab, like links.
+			openDailyNote(this.app, date, this.plugin.settings, Keymap.isModEvent(evt), this.leaf).catch((e) => {
+				console.error('[ethiopian-calendar] Failed to open daily note', e);
+				new Notice('Could not open the daily note. See the developer console for details.');
+			});
+		}
 	}
 
 	private onKeyDown(evt: KeyboardEvent): void {
@@ -196,6 +219,7 @@ export class CalendarView extends ItemView {
 		}
 
 		const inMonth = month.weeks.flat().some((c) => c.inMonth && sameDate(c.ethiopian, this.selected));
+		const hasNote = this.noteLookup();
 		const tbody = table.createEl('tbody');
 		let focusAssigned = false;
 		for (const week of month.weeks) {
@@ -206,18 +230,29 @@ export class CalendarView extends ItemView {
 				// Roving tabindex: exactly one day is tabbable.
 				const tabbable: boolean = isSelected || (!inMonth && !focusAssigned && cell.inMonth);
 				focusAssigned ||= tabbable;
-				this.renderDay(td, cell, isSelected, tabbable);
+				this.renderDay(td, cell, isSelected, tabbable, hasNote(cell.ethiopian));
 			}
 		}
 	}
 
-	private renderDay(td: HTMLElement, cell: CalendarCell, isSelected: boolean, tabbable: boolean): void {
+	/** Never lets a daily notes problem break the calendar: indicators just don't show. */
+	private noteLookup(): (eth: SimpleDate) => boolean {
+		try {
+			return dailyNoteLookup();
+		} catch (e) {
+			console.error('[ethiopian-calendar] Failed to read daily notes', e);
+			return () => false;
+		}
+	}
+
+	private renderDay(td: HTMLElement, cell: CalendarCell, isSelected: boolean, tabbable: boolean, hasNote: boolean): void {
 		const lang = this.language;
 		const g = cell.gregorian;
 		const label = [
 			formatEthiopianDate(cell.ethiopian, 'dddd, MMMM D, YYYY', lang),
 			formatGregorianLong(g),
 			cell.isToday ? 'today' : '',
+			hasNote ? 'has daily note' : '',
 		]
 			.filter(Boolean)
 			.join(' — ');
@@ -235,6 +270,7 @@ export class CalendarView extends ItemView {
 		btn.toggleClass('is-today', cell.isToday);
 		btn.toggleClass('is-active', isSelected);
 		btn.toggleClass('is-faded', !cell.inMonth);
+		btn.toggleClass('has-note', hasNote);
 		if (cell.isToday) btn.setAttr('aria-current', 'date');
 
 		btn.createSpan({ cls: 'ethcal-day-eth', text: displayNumber(cell.ethiopian.day, lang) });

@@ -97,6 +97,23 @@
 	background-color: transparent;
 	box-shadow: none;
 	color: var(--text-normal);
+	position: relative;
+}
+
+/* Day has a daily note: a small dot in the corner, so cell sizes don't change. */
+.ethcal-grid button.ethcal-day.has-note::after {
+	content: '';
+	position: absolute;
+	top: var(--size-4-1);
+	right: var(--size-4-1);
+	width: 5px;
+	height: 5px;
+	border-radius: 50%;
+	background-color: var(--text-accent);
+}
+
+.ethcal-grid button.ethcal-day.is-faded.has-note::after {
+	opacity: 0.5;
 }
 
 .ethcal-grid button.ethcal-day:hover {
@@ -161,10 +178,6 @@
 
 	.ethcal-grid {
 		border-spacing: var(--size-2-1);
-	}
-
-	.ethcal-grid button.ethcal-day {
-		padding: var(--size-4-3) 0;
 	}
 
 	.ethcal-day-eth {

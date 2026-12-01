@@ -43,7 +43,19 @@ This follows the convention of Obsidian's core Templates plugin (`{{date:YYYY-MM
 
 **Workflow with core Templates:** put the variables in your template file, insert the template with core Templates, then run the replace command. Core `{{date}}`, `{{time}}` and `{{title}}` are left alone for core Templates to handle.
 
+**Workflow with daily notes:** put the variables in your daily note template. When the calendar creates a daily note (see [Daily notes](#daily-notes)), they're filled in automatically for that note's day.
+
 **Unknown variables are never removed silently.** Placeholders from other plugins stay unchanged. If a placeholder starts with `ethiopian` but isn't supported (for example a typo like `{{ethiopianDat}}`), it stays unchanged too, and you get a notice plus a warning in the developer console.
+
+## Daily notes
+
+Select a day in the calendar to open its daily note. If the note doesn't exist yet, it's created using your **Daily notes** core plugin settings (folder, date format and template), or the **Periodic Notes** plugin's daily settings if you use that instead. Ctrl/Cmd-select opens the note in a new tab.
+
+Days that already have a daily note show a small dot in your accent color in the corner of the cell. The dots update as notes are created, deleted or renamed.
+
+When a note is created, Ethiopian [template variables](#template-variables) in the template are replaced right away. `{{ethiopianDate}}` resolves to the day you selected, not today, and `{{ethiopianTime}}` to the current time. Core `{{date}}`, `{{time}}`, `{{title}}`, `{{yesterday}}` and `{{tomorrow}}` are handled as the Daily notes plugin does.
+
+The **Daily notes** core plugin (or Periodic Notes) must be enabled. To only browse the calendar without opening notes, turn off **Open daily notes** in settings.
 
 ## Calendar tab
 

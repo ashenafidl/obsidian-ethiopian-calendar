@@ -152,3 +152,12 @@ export function formatGregorianLong(greg: SimpleDate): string {
 export function gregorianMonthName(month: number): string {
 	return monthNames.gregorian[month - 1] ?? '';
 }
+
+/**
+ * The local `Date` for an Ethiopian calendar day, at the time of day of `now`.
+ * Used so template variables in a note created for that day resolve to it, with the time still "now".
+ */
+export function dateForEthiopianDay(eth: SimpleDate, now: Date = new Date()): Date {
+	const g = toGregorian(eth);
+	return new Date(g.year, g.month - 1, g.day, now.getHours(), now.getMinutes(), now.getSeconds());
+}

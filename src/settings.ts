@@ -27,6 +27,7 @@ export interface EthiopianCalendarSettings {
 	/** 0 = Sunday … 6 = Saturday. */
 	weekStart: number;
 	showGregorian: boolean;
+	openDailyNotes: boolean;
 }
 
 export const DEFAULT_SETTINGS: EthiopianCalendarSettings = {
@@ -37,6 +38,7 @@ export const DEFAULT_SETTINGS: EthiopianCalendarSettings = {
 	customTimeFormat: 'HH:mm',
 	weekStart: 1,
 	showGregorian: true,
+	openDailyNotes: true,
 };
 
 const LANGUAGES: DisplayLanguage[] = ['english', 'amharic', 'geez'];
@@ -61,6 +63,7 @@ export function normalizeSettings(raw: unknown): EthiopianCalendarSettings {
 		customTimeFormat: str(data.customTimeFormat, d.customTimeFormat),
 		weekStart: Number.isInteger(weekStart) && weekStart >= 0 && weekStart <= 6 ? weekStart : d.weekStart,
 		showGregorian: bool(data.showGregorian, d.showGregorian),
+		openDailyNotes: bool(data.openDailyNotes, d.openDailyNotes),
 	};
 }
 

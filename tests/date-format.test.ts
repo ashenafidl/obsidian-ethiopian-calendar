@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	dateForEthiopianDay,
 	ethiopianWeekday,
 	formatEthiopianDate,
 	formatTime,
@@ -109,5 +110,16 @@ describe('formatTime', () => {
 
 	it('rejects invalid dates', () => {
 		expect(() => formatTime(new Date(Number.NaN), 'HH:mm')).toThrow(RangeError);
+	});
+});
+
+describe('dateForEthiopianDay', () => {
+	it('returns that day in local time, keeping the time of day of now', () => {
+		const now = new Date(2026, 10, 20, 14, 35, 12);
+		expect(dateForEthiopianDay({ year: 2019, month: 1, day: 8 }, now)).toEqual(new Date(2026, 8, 18, 14, 35, 12));
+	});
+
+	it('rejects invalid Ethiopian dates', () => {
+		expect(() => dateForEthiopianDay({ year: 2019, month: 13, day: 7 })).toThrow();
 	});
 });

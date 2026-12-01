@@ -129,6 +129,12 @@ export class EthiopianCalendarSettingTab extends PluginSettingTab {
 						aliases: ['Gregorian', 'western calendar'],
 						control: { type: 'toggle', key: 'showGregorian', defaultValue: DEFAULT_SETTINGS.showGregorian },
 					},
+					{
+						name: 'Open daily notes',
+						desc: 'Selecting a day opens its daily note, creating it from your daily notes folder, format and template if needed. Ethiopian template variables are filled in for that day.',
+						aliases: ['daily note', 'journal', 'periodic notes'],
+						control: { type: 'toggle', key: 'openDailyNotes', defaultValue: DEFAULT_SETTINGS.openDailyNotes },
+					},
 				],
 			},
 		];
