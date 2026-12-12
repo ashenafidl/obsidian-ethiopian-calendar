@@ -21,7 +21,7 @@ export default defineConfig(
 			},
 			parserOptions: {
 				projectService: {
-					allowDefaultProject: ['eslint.config.mts', 'manifest.json'],
+					allowDefaultProject: ['eslint.config.mts', 'vitest.config.mts', 'manifest.json'],
 				},
 				tsconfigRootDir: import.meta.dirname,
 				extraFileExtensions: ['.json'],
@@ -41,5 +41,10 @@ export default defineConfig(
 				},
 			],
 		},
+	},
+	{
+		// The test stand-in for `obsidian` must re-export the real moment, which Obsidian bundles at runtime.
+		files: ['tests/mocks/obsidian.ts'],
+		rules: { '@typescript-eslint/no-restricted-imports': 'off' },
 	},
 );
