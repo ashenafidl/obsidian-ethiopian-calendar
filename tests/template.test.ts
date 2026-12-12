@@ -5,6 +5,7 @@ import { type TemplateContext, resolveTemplate, scanTemplate } from '../src/util
 const ctx: TemplateContext = {
 	now: new Date(2026, 8, 18, 14, 35),
 	language: 'english',
+	geezNumerals: false,
 	defaultDateFormat: 'MMMM D, YYYY',
 	defaultTimeFormat: 'HH:mm',
 };
@@ -15,12 +16,12 @@ describe('resolveTemplate', () => {
 		expect(resolveTemplate('{{ethiopianDate:YYYY-MM-DD}}', ctx)).toBe('2019-01-08');
 		expect(resolveTemplate('{{ethiopianTime}}', ctx)).toBe('14:35');
 		expect(resolveTemplate('{{ethiopianTime:HH:mm}}', ctx)).toBe('14:35');
-		expect(resolveTemplate('{{ethiopianTime:h:mm A}}', ctx)).toBe('2:35 ማታ');
+		expect(resolveTemplate('{{ethiopianTime:h:mm A}}', ctx)).toBe('8:35 afternoon');
 	});
 
 	it('uses the configured defaults and language', () => {
 		const am = { ...ctx, language: 'amharic' as const, defaultTimeFormat: 'h:mm a' };
-		expect(resolveTemplate('{{ethiopianDate}} {{ethiopianTime}}', am)).toBe('መስከረም 8, 2019 2:35 ማታ');
+		expect(resolveTemplate('{{ethiopianDate}} {{ethiopianTime}}', am)).toBe('መስከረም 8, 2019 8:35 ከሰዓት');
 	});
 
 	it('replaces every occurrence and keeps surrounding text', () => {

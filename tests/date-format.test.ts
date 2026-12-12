@@ -74,9 +74,10 @@ describe('formatEthiopianDate', () => {
 		expect(formatEthiopianDate(date, 'MMMM D, YYYY', 'amharic')).toBe('መስከረም 8, 2019');
 	});
 
-	it('uses Geez numerals for unpadded numbers in Geez mode', () => {
-		expect(formatEthiopianDate(date, 'MMMM D YYYY', 'geez')).toBe('መስከረም ፰ ፳፻፲፱');
-		expect(formatEthiopianDate(date, 'YYYY-MM-DD', 'geez')).toBe('፳፻፲፱-01-08');
+	it('uses Geez numerals for unpadded numbers when enabled', () => {
+		expect(formatEthiopianDate(date, 'MMMM D YYYY', 'amharic', true)).toBe('መስከረም ፰ ፳፻፲፱');
+		expect(formatEthiopianDate(date, 'MMMM D YYYY', 'english', true)).toBe('Meskerem ፰ ፳፻፲፱');
+		expect(formatEthiopianDate(date, 'YYYY-MM-DD', 'amharic', true)).toBe('፳፻፲፱-01-08');
 	});
 
 	it('keeps bracketed literals', () => {
@@ -97,11 +98,24 @@ describe('formatTime', () => {
 		expect(formatTime(new Date(2026, 0, 1, 5, 4), 'H:mm')).toBe('5:04');
 	});
 
-	it('formats 12-hour time with ጠዋት/ማታ', () => {
-		expect(formatTime(afternoon, 'h:mm A')).toBe('2:35 ማታ');
-		expect(formatTime(afternoon, 'hh:mm a')).toBe('02:35 ማታ');
-		expect(formatTime(new Date(2026, 0, 1, 0, 15), 'h:mm A')).toBe('12:15 ጠዋት');
-		expect(formatTime(new Date(2026, 0, 1, 12, 0), 'h:mm A')).toBe('12:00 ማታ');
+	it('formats Ethiopian 12-hour time, counted from 6:00 and 18:00', () => {
+		expect(formatTime(new Date(2026, 0, 1, 10, 0), 'hh:mm A', 'amharic')).toBe('04:00 ጠዋት');
+		expect(formatTime(new Date(2026, 0, 1, 16, 0), 'hh:mm A', 'amharic')).toBe('10:00 ከሰዓት');
+		expect(formatTime(afternoon, 'h:mm A', 'amharic')).toBe('8:35 ከሰዓት');
+		expect(formatTime(afternoon, 'hh:mm a', 'amharic')).toBe('08:35 ከሰዓት');
+		expect(formatTime(afternoon, 'h:mm A', 'english')).toBe('8:35 afternoon');
+		expect(formatTime(new Date(2026, 0, 1, 6, 0), 'h:mm A', 'amharic')).toBe('12:00 ጠዋት');
+		expect(formatTime(new Date(2026, 0, 1, 11, 59), 'h:mm A', 'english')).toBe('5:59 morning');
+		expect(formatTime(new Date(2026, 0, 1, 12, 0), 'h:mm A', 'amharic')).toBe('6:00 ከሰዓት');
+		expect(formatTime(new Date(2026, 0, 1, 17, 59), 'h:mm A', 'amharic')).toBe('11:59 ከሰዓት');
+		expect(formatTime(new Date(2026, 0, 1, 18, 0), 'h:mm A', 'amharic')).toBe('12:00 ማታ');
+		expect(formatTime(new Date(2026, 0, 1, 0, 15), 'h:mm A', 'english')).toBe('6:15 night');
+		expect(formatTime(new Date(2026, 0, 1, 5, 59), 'h:mm A', 'english')).toBe('11:59 night');
+	});
+
+	it('uses Ge’ez numerals for unpadded tokens when enabled', () => {
+		expect(formatTime(afternoon, 'h:m A', 'amharic', true)).toBe('፰:፴፭ ከሰዓት');
+		expect(formatTime(afternoon, 'HH:mm', 'amharic', true)).toBe('14:35');
 	});
 
 	it('keeps bracketed literals', () => {

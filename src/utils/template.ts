@@ -3,6 +3,7 @@ import { type DisplayLanguage, formatEthiopianDate, formatTime, toEthiopian } fr
 export interface TemplateContext {
 	now: Date;
 	language: DisplayLanguage;
+	geezNumerals: boolean;
 	defaultDateFormat: string;
 	defaultTimeFormat: string;
 }
@@ -29,9 +30,9 @@ export const SUPPORTED_VARIABLES = ['ethiopianDate', 'ethiopianTime'] as const;
 function renderVariable(name: string, format: string | undefined, ctx: TemplateContext): string | null {
 	switch (name) {
 		case 'ethiopianDate':
-			return formatEthiopianDate(toEthiopian(ctx.now), format || ctx.defaultDateFormat, ctx.language);
+			return formatEthiopianDate(toEthiopian(ctx.now), format || ctx.defaultDateFormat, ctx.language, ctx.geezNumerals);
 		case 'ethiopianTime':
-			return formatTime(ctx.now, format || ctx.defaultTimeFormat);
+			return formatTime(ctx.now, format || ctx.defaultTimeFormat, ctx.language, ctx.geezNumerals);
 		default:
 			return null;
 	}

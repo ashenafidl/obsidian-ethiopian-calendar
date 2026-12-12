@@ -20,13 +20,13 @@ Type `/` in a note, then start typing the command name, for example `/ethiopian 
 | Type in the `/` menu | Command | Command ID | Action |
 | --- | --- | --- | --- |
 | `/ethiopian date` | **Insert current Ethiopian date** | `ethiopian-calendar:insert-current-ethiopian-date` | Inserts today's Ethiopian date at the cursor, for example `Meskerem 8, 2019` |
-| `/time` | **Insert current time** | `ethiopian-calendar:insert-current-time` | Inserts your local time at the cursor, for example `14:35` or `2:35 ማታ` |
+| `/time` | **Insert current time** | `ethiopian-calendar:insert-current-time` | Inserts the current time at the cursor, in Ethiopian 12-hour time, for example `08:35 ከሰዓት` |
 | `/template variables` | **Replace Ethiopian template variables in note or selection** | `ethiopian-calendar:replace-template-variables` | Resolves the [template variables](#template-variables) below |
 | — | **Open calendar** | `ethiopian-calendar:open-calendar` | Opens the calendar tab |
 
 Text is inserted at the cursor. If text is selected, only the selection is replaced, the same way Obsidian's core "Insert current date" works. The editor commands only appear while a Markdown editor is active.
 
-Output follows the **Date format**, **Time format** and **Language** settings.
+Output follows the **Date format**, **Language** and **Use Ge'ez numerals** settings. Time is always Ethiopian 12-hour time (`hh:mm A`).
 
 ## Template variables
 
@@ -36,8 +36,9 @@ Write these placeholders in any note or template, then run **Replace Ethiopian t
 | --- | --- | --- |
 | `{{ethiopianDate}}` | `Meskerem 8, 2019` | Current Ethiopian date, in your configured date format and language |
 | `{{ethiopianDate:YYYY-MM-DD}}` | `2019-01-08` | Current Ethiopian date with a custom format |
-| `{{ethiopianTime}}` | `14:35` | Current local time, in your configured time format |
-| `{{ethiopianTime:HH:mm}}` | `14:35` | Current local time with a custom format |
+| `{{ethiopianTime}}` | `08:35 ከሰዓት` | Current time in Ethiopian 12-hour time (`hh:mm A`) |
+| `{{ethiopianTime:HH:mm}}` | `14:35` | Current time with a custom format |
+| `{{ethiopianTime:hh:mm A}}` | `08:35 ከሰዓት` | Current Ethiopian time (hours counted from 6:00) |
 
 This follows the convention of Obsidian's core Templates plugin (`{{date:YYYY-MM-DD}}`). Everything after the first colon is the format, so `{{ethiopianTime:HH:mm:ss}}` works. Whitespace just inside the braces is allowed (`{{ ethiopianDate }}`).
 
@@ -77,15 +78,28 @@ Open it from the ribbon icon (**Open Ethiopian calendar**) or with the **Ethiopi
 
 | Setting | Default | Description |
 | --- | --- | --- |
-| **Language** | English | Month and weekday names in English or Amharic, or Amharic names with Ge'ez numerals |
+| **Language** | English | Month and weekday names in English or Amharic |
+| **Use Ge'ez numerals** | Off | Show numbers in Ge'ez numerals (፳፻፲፱) instead of Arabic numerals |
 | **Date format** | `MMMM D, YYYY` | Presets (`MMMM D, YYYY`, `dddd, MMMM D, YYYY`, `D MMMM YYYY`, `YYYY-MM-DD`, `DD/MM/YYYY`) or **Custom** |
-| **Custom date format** | `YYYY-MM-DD` | Shown when **Date format** is **Custom** ([tokens](#date-format-tokens-ethiopian-calendar)) |
-| **Time format** | 24-hour | 24-hour (`HH:mm`), 12-hour with ጠዋት/ማታ (`h:mm A`, e.g. `2:35 ማታ`), or **Custom** |
-| **Custom time format** | `HH:mm` | Shown when **Time format** is **Custom** ([tokens](#time-format-tokens-local-time)) |
+| **Custom date format** | `YYYY-MM-DD` | Shown when **Date format** is **Custom** ([tokens](#format-tokens)) |
 | **First day of the week** | Monday | First column of the calendar grid |
 | **Show Gregorian dates** | On | Show the Gregorian day under each Ethiopian day in the calendar tab |
 
-The date and time settings show a live preview. All settings can be found with Obsidian's settings search. Settings are saved in the plugin's `data.json` and apply to open calendar tabs right away.
+### Format tokens
+
+Wrap literal text in `[brackets]`. With **Use Ge'ez numerals** on, unpadded numbers (`YYYY`, `M`, `D`, `h`, `H`, `m`, `s`) use Ge'ez numerals.
+
+| Date token | Output | Time token | Output |
+| --- | --- | --- | --- |
+| `YYYY` / `YY` | `2019` / `19` | `h` / `hh` | Ethiopian hour, `8` / `08` |
+| `MMMM` | `Meskerem` | `A` / `a` | Ethiopian period: `ጠዋት`/`ከሰዓት`/`ማታ` (`morning`/`afternoon`/`night` in English) |
+| `MM` / `M` | `01` / `1` | `HH` / `H` | 24-hour clock hour, `14` / `14` |
+| `DD` / `D` | `08` / `8` | `mm` / `m` | Minutes |
+| `dddd` / `ddd` | `Friday` / `Fri` | `ss` / `s` | Seconds |
+
+Ethiopian time counts hours from 6:00 in the morning and 6:00 in the evening, so 10:00 is `04:00 ጠዋት` and 16:00 is `10:00 ከሰዓት`. Kenat converts the hour. Its day period is split into ጠዋት (06:00–11:59) and ከሰዓት (12:00–17:59); 18:00–05:59 is ማታ.
+
+The date format setting shows a live preview. All settings can be found with Obsidian's settings search. Settings are saved in the plugin's `data.json` and apply to open calendar tabs right away.
 
 ## Development
 
@@ -110,7 +124,7 @@ src/
   commands/insert.ts    date/time text and cursor insertion
   ui/calendar-view.ts   calendar tab (ItemView)
   ui/settings-tab.ts    settings tab
-  utils/date-format.ts  conversion and date/time formatting (wraps Kenat)
+  utils/date-format.ts  date/time conversion and formatting (wraps Kenat)
   utils/template.ts     template variable resolver
   utils/calendar.ts     month grid model (wraps Kenat MonthGrid)
 tests/                  Vitest unit tests

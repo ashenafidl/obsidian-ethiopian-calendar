@@ -1,7 +1,24 @@
 import { type App, PluginSettingTab, type SettingDefinitionItem } from 'obsidian';
 import type EthiopianCalendarPlugin from '../main';
-import { CUSTOM_PRESET, DATE_PRESETS, DEFAULT_SETTINGS, normalizeSettings } from '../settings';
-import { currentEthiopianDateText, currentTimeText } from '../commands/insert';
+import {
+	CUSTOM_PRESET,
+	DATE_PRESETS,
+	DEFAULT_SETTINGS,
+	type EthiopianCalendarSettings,
+	normalizeSettings,
+} from '../settings';
+import { currentEthiopianDateText } from '../commands/insert';
+import { formatEthiopianDate } from '../utils/date-format';
+
+/** Fixed example day (Monday, Meskerem 8, 2019) for the date preset labels. */
+const EXAMPLE_DATE = { year: 2019, month: 1, day: 8 };
+
+function presetLabel(format: string, s: EthiopianCalendarSettings): string {
+	return formatEthiopianDate(EXAMPLE_DATE, format, s.language, s.useGeezNumerals);
+}
+
+/** Placeholder of the custom date format field, used to find it in `input` events. */
+const CUSTOM_DATE_PLACEHOLDER = 'YYYY-MM-DD';
 
 const WEEKDAY_OPTIONS: Record<string, string> = {
 	'0': 'Sunday',
@@ -22,34 +39,43 @@ const requireFormat = (value: string): string | void => {
  * Obsidian's settings search.
  */
 export class EthiopianCalendarSettingTab extends PluginSettingTab {
-	private datePreviewEl: HTMLElement | null = null;
-	private timePreviewEl: HTMLElement | null = null;
-
 	constructor(
 		app: App,
 		private readonly plugin: EthiopianCalendarPlugin,
 	) {
 		super(app, plugin);
+		// Text controls only save when committed; preview the custom format as it is typed.
+		plugin.registerDomEvent(this.containerEl, 'input', (evt) => {
+			const input = evt.target;
+			if (!(input instanceof HTMLInputElement) || input.placeholder !== CUSTOM_DATE_PLACEHOLDER) return;
+			if (input.value.trim() !== '') this.refreshPreviews({ ...this.plugin.settings, customDateFormat: input.value });
+		});
 	}
 
 	getSettingDefinitions(): SettingDefinitionItem[] {
 		const settings = () => this.plugin.settings;
 
 		const presetOptions: Record<string, string> = {};
-		for (const [format, example] of Object.entries(DATE_PRESETS)) presetOptions[format] = `${example} (${format})`;
+		for (const format of DATE_PRESETS) presetOptions[format] = presetLabel(format, settings());
 		presetOptions[CUSTOM_PRESET] = 'Custom';
 
 		const items: SettingDefinitionItem[] = [
 			{
 				name: 'Language',
-				desc: 'Language for Ethiopian month and weekday names. Ge’ez uses Amharic names with Ge’ez numerals.',
-				aliases: ['Amharic', 'Geez', 'English', 'month names', 'አማርኛ', 'ግዕዝ'],
+				desc: 'Language for Ethiopian month and weekday names.',
+				aliases: ['Amharic', 'English', 'month names', 'አማርኛ'],
 				control: {
 					type: 'dropdown',
 					key: 'language',
 					defaultValue: DEFAULT_SETTINGS.language,
-					options: { english: 'English', amharic: 'Amharic (አማርኛ)', geez: 'Ge’ez numerals (ግዕዝ)' },
+					options: { english: 'English', amharic: 'Amharic (አማርኛ)' },
 				},
+			},
+			{
+				name: 'Use Ge’ez numerals',
+				desc: 'Show years, months, days and times in Ge’ez numerals (፳፻፲፱) instead of Arabic numerals. Padded tokens such as DD and HH stay Arabic.',
+				aliases: ['Geez', 'Ethiopic numbers', 'ግዕዝ'],
+				control: { type: 'toggle', key: 'useGeezNumerals', defaultValue: DEFAULT_SETTINGS.useGeezNumerals },
 			},
 			{
 				type: 'group',
@@ -59,7 +85,7 @@ export class EthiopianCalendarSettingTab extends PluginSettingTab {
 						name: 'Date format',
 						desc: createFragment((f) => {
 							f.appendText('Format used by the insert date command and {{ethiopianDate}}. ');
-							this.datePreviewEl = f.createSpan({ cls: 'ethcal-setting-preview' });
+							f.createSpan({ cls: 'ethcal-setting-preview', attr: { 'data-ethcal-preview': 'date' } });
 						}),
 						aliases: ['Ethiopian date', 'insert date', 'template'],
 						control: {
@@ -77,33 +103,7 @@ export class EthiopianCalendarSettingTab extends PluginSettingTab {
 							type: 'text',
 							key: 'customDateFormat',
 							defaultValue: DEFAULT_SETTINGS.customDateFormat,
-							placeholder: 'YYYY-MM-DD',
-							validate: requireFormat,
-						},
-					},
-					{
-						name: 'Time format',
-						desc: createFragment((f) => {
-							f.appendText('Format used by the insert time command and {{ethiopianTime}}. ');
-							this.timePreviewEl = f.createSpan({ cls: 'ethcal-setting-preview' });
-						}),
-						aliases: ['clock', '12-hour', '24-hour', 'ጠዋት', 'ማታ'],
-						control: {
-							type: 'dropdown',
-							key: 'timeFormat',
-							defaultValue: DEFAULT_SETTINGS.timeFormat,
-							options: { '24h': '24-hour (14:35)', '12h': '12-hour (2:35 ማታ)', custom: 'Custom' },
-						},
-					},
-					{
-						name: 'Custom time format',
-						desc: 'Tokens: HH, H, hh, h, mm, m, ss, s, A (ጠዋት/ማታ). Wrap literal text in [brackets].',
-						visible: () => settings().timeFormat === 'custom',
-						control: {
-							type: 'text',
-							key: 'customTimeFormat',
-							defaultValue: DEFAULT_SETTINGS.customTimeFormat,
-							placeholder: 'HH:mm',
+							placeholder: CUSTOM_DATE_PLACEHOLDER,
 							validate: requireFormat,
 						},
 					},
@@ -138,7 +138,8 @@ export class EthiopianCalendarSettingTab extends PluginSettingTab {
 				],
 			},
 		];
-		this.refreshPreviews();
+		// Fill in the preview spans while they are still in the fragments.
+		for (const item of items) this.refreshPreviews(this.plugin.settings, collectFragments(item));
 		return items;
 	}
 
@@ -157,17 +158,34 @@ export class EthiopianCalendarSettingTab extends PluginSettingTab {
 		this.refreshDomState();
 	}
 
-	private refreshPreviews(): void {
-		const settings = this.plugin.settings;
-		const preview = (el: HTMLElement | null, text: () => string) => {
-			if (!el) return;
-			try {
-				el.setText(`Preview: ${text()}`);
-			} catch {
-				el.setText('Preview unavailable: invalid format.');
-			}
-		};
-		preview(this.datePreviewEl, () => currentEthiopianDateText(settings));
-		preview(this.timePreviewEl, () => currentTimeText(settings));
+	/**
+	 * Updates the previews and date preset labels. Looks the elements up each time
+	 * rather than keeping references, since Obsidian may render the rows more than once.
+	 */
+	private refreshPreviews(
+		settings: EthiopianCalendarSettings = this.plugin.settings,
+		roots: ParentNode[] = [this.containerEl],
+	): void {
+		for (const root of roots) {
+			root.querySelectorAll<HTMLElement>('[data-ethcal-preview="date"]').forEach((el) => {
+				try {
+					el.setText(`Preview: ${currentEthiopianDateText(settings)}`);
+				} catch {
+					el.setText('Preview unavailable: invalid format.');
+				}
+			});
+		}
+
+		for (const option of Array.from(this.containerEl.querySelectorAll<HTMLOptionElement>('select option'))) {
+			if (DATE_PRESETS.includes(option.value)) option.setText(presetLabel(option.value, settings));
+		}
 	}
+}
+
+/** The description fragments of a definition item and its children. */
+function collectFragments(item: SettingDefinitionItem): DocumentFragment[] {
+	const out: DocumentFragment[] = [];
+	if ('desc' in item && item.desc instanceof DocumentFragment) out.push(item.desc);
+	if ('items' in item && Array.isArray(item.items)) for (const child of item.items) out.push(...collectFragments(child));
+	return out;
 }

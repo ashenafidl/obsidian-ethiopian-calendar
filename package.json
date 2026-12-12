@@ -34,7 +34,7 @@
 		"vitest": "^3.2.7"
 	},
 	"dependencies": {
-		"kenat": "^4.0.0",
+		"kenat": "^4.0.3",
 		"obsidian-daily-notes-interface": "^0.9.5"
 	},
 	"author": "ashenafidl"

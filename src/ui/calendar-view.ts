@@ -186,7 +186,7 @@ export class CalendarView extends ItemView {
 		const title = titles.createEl('h2', { cls: 'ethcal-title', attr: { id: TITLE_ID, 'aria-live': 'polite' } });
 		title.createSpan({ cls: 'ethcal-title-month', text: month.monthName });
 		title.appendText(' ');
-		title.createSpan({ cls: 'ethcal-title-year', text: displayNumber(month.year, this.language) });
+		title.createSpan({ cls: 'ethcal-title-year', text: displayNumber(month.year, this.plugin.settings.useGeezNumerals) });
 		titles.createDiv({ cls: 'ethcal-subtitle', text: month.gregorianLabel });
 
 		const nav = header.createEl('nav', { cls: 'ethcal-nav', attr: { 'aria-label': 'Calendar navigation' } });
@@ -247,9 +247,10 @@ export class CalendarView extends ItemView {
 
 	private renderDay(td: HTMLElement, cell: CalendarCell, isSelected: boolean, tabbable: boolean, hasNote: boolean): void {
 		const lang = this.language;
+		const geez = this.plugin.settings.useGeezNumerals;
 		const g = cell.gregorian;
 		const label = [
-			formatEthiopianDate(cell.ethiopian, 'dddd, MMMM D, YYYY', lang),
+			formatEthiopianDate(cell.ethiopian, 'dddd, MMMM D, YYYY', lang, geez),
 			formatGregorianLong(g),
 			cell.isToday ? 'today' : '',
 			hasNote ? 'has daily note' : '',
@@ -273,7 +274,7 @@ export class CalendarView extends ItemView {
 		btn.toggleClass('has-note', hasNote);
 		if (cell.isToday) btn.setAttr('aria-current', 'date');
 
-		btn.createSpan({ cls: 'ethcal-day-eth', text: displayNumber(cell.ethiopian.day, lang) });
+		btn.createSpan({ cls: 'ethcal-day-eth', text: displayNumber(cell.ethiopian.day, geez) });
 		if (this.plugin.settings.showGregorian) {
 			const showMonth = g.day === 1 || cell.ethiopian.day === 1;
 			btn.createSpan({
