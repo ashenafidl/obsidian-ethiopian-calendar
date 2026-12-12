@@ -20,6 +20,7 @@ Type `/` in a note, then start typing the command name, for example `/ethiopian 
 | Type in the `/` menu | Command | Command ID | Action |
 | --- | --- | --- | --- |
 | `/ethiopian date` | **Insert current Ethiopian date** | `ethiopian-calendar:insert-current-ethiopian-date` | Inserts today's Ethiopian date at the cursor, for example `Meskerem 8, 2019` |
+| `/selected date` | **Insert selected calendar date** | `ethiopian-calendar:insert-selected-ethiopian-date` | Inserts the day selected in the open calendar tab, in your date format |
 | `/time` | **Insert current time** | `ethiopian-calendar:insert-current-time` | Inserts the current time at the cursor, in Ethiopian 12-hour time, for example `08:35 ከሰዓት` |
 | `/template variables` | **Replace Ethiopian template variables in note or selection** | `ethiopian-calendar:replace-template-variables` | Resolves the [template variables](#template-variables) below |
 | — | **Open calendar** | `ethiopian-calendar:open-calendar` | Opens the calendar tab |

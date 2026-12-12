@@ -26,6 +26,12 @@ function decodeDate(value: string | undefined): SimpleDate | null {
 export class CalendarView extends ItemView {
 	private today: SimpleDate = toEthiopian(new Date());
 	private selected: SimpleDate = this.today;
+
+	/** The day selected in the grid (today until the user picks another). */
+	get selectedDate(): SimpleDate {
+		return this.selected;
+	}
+
 	/** Re-renders after vault changes, keeping keyboard focus if the calendar had it. */
 	private readonly refreshNotes = debounce(
 		() => this.render(this.contentEl.contains(activeDocument.activeElement)),

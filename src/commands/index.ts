@@ -1,7 +1,8 @@
 import { type Editor, Notice } from 'obsidian';
 import type EthiopianCalendarPlugin from '../main';
+import { CalendarView, VIEW_TYPE_CALENDAR } from '../ui/calendar-view';
 import { resolveTemplate, scanTemplate } from '../utils/template';
-import { currentEthiopianDateText, currentTimeText, insertAtCursor, templateContext } from './insert';
+import { currentEthiopianDateText, currentTimeText, ethiopianDateText, insertAtCursor, templateContext } from './insert';
 
 function reportError(action: string, error: unknown): void {
 	console.error(`[ethiopian-calendar] ${action} failed`, error);
@@ -49,6 +50,23 @@ export function registerCommands(plugin: EthiopianCalendarPlugin): void {
 			} catch (e) {
 				reportError('insert the Ethiopian date', e);
 			}
+		},
+	});
+
+	plugin.addCommand({
+		id: 'insert-selected-ethiopian-date',
+		name: 'Insert selected calendar date',
+		editorCheckCallback: (checking, editor) => {
+			const view = plugin.app.workspace.getLeavesOfType(VIEW_TYPE_CALENDAR)[0]?.view;
+			if (!(view instanceof CalendarView)) return false;
+			if (!checking) {
+				try {
+					insertAtCursor(editor, ethiopianDateText(plugin.settings, view.selectedDate));
+				} catch (e) {
+					reportError('insert the selected date', e);
+				}
+			}
+			return true;
 		},
 	});
 

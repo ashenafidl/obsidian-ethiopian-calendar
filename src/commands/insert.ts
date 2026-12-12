@@ -1,5 +1,5 @@
 import { type EthiopianCalendarSettings, effectiveDateFormat, effectiveTimeFormat } from '../settings';
-import { formatEthiopianDate, formatTime, toEthiopian } from '../utils/date-format';
+import { type SimpleDate, formatEthiopianDate, formatTime, toEthiopian } from '../utils/date-format';
 import type { TemplateContext } from '../utils/template';
 
 /** The slice of Obsidian's `Editor` these helpers need; keeps them unit-testable. */
@@ -7,8 +7,12 @@ export interface InsertTarget {
 	replaceSelection(text: string): void;
 }
 
+export function ethiopianDateText(settings: EthiopianCalendarSettings, eth: SimpleDate): string {
+	return formatEthiopianDate(eth, effectiveDateFormat(settings), settings.language, settings.useGeezNumerals);
+}
+
 export function currentEthiopianDateText(settings: EthiopianCalendarSettings, now = new Date()): string {
-	return formatEthiopianDate(toEthiopian(now), effectiveDateFormat(settings), settings.language, settings.useGeezNumerals);
+	return ethiopianDateText(settings, toEthiopian(now));
 }
 
 export function currentTimeText(settings: EthiopianCalendarSettings, now = new Date()): string {

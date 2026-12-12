@@ -3,6 +3,7 @@ import {
 	type InsertTarget,
 	currentEthiopianDateText,
 	currentTimeText,
+	ethiopianDateText,
 	insertAtCursor,
 	templateContext,
 } from '../src/commands/insert';
@@ -40,6 +41,12 @@ describe('insert commands', () => {
 		expect(templateContext(DEFAULT_SETTINGS, now).defaultTimeFormat).toBe('hh:mm A');
 		const custom = { ...DEFAULT_SETTINGS, datePreset: 'custom', customDateFormat: 'dddd D MMMM' };
 		expect(currentEthiopianDateText(custom, now)).toBe('Friday 8 Meskerem');
+	});
+
+	it('formats an arbitrary Ethiopian date', () => {
+		const pagume = { year: 2019, month: 13, day: 6 };
+		expect(ethiopianDateText(DEFAULT_SETTINGS, pagume)).toBe('Pagume 6, 2019');
+		expect(ethiopianDateText({ ...DEFAULT_SETTINGS, language: 'amharic', useGeezNumerals: true }, pagume)).toBe('ጳጉሜ ፮, ፳፻፲፱');
 	});
 
 	it('inserts at the cursor without touching surrounding text', () => {
