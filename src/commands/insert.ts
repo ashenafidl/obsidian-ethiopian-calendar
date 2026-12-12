@@ -1,4 +1,4 @@
-import { type EthiopianCalendarSettings, TIME_FORMAT, effectiveDateFormat } from '../settings';
+import { type EthiopianCalendarSettings, effectiveDateFormat, effectiveTimeFormat } from '../settings';
 import { formatEthiopianDate, formatTime, toEthiopian } from '../utils/date-format';
 import type { TemplateContext } from '../utils/template';
 
@@ -12,7 +12,7 @@ export function currentEthiopianDateText(settings: EthiopianCalendarSettings, no
 }
 
 export function currentTimeText(settings: EthiopianCalendarSettings, now = new Date()): string {
-	return formatTime(now, TIME_FORMAT, settings.language, settings.useGeezNumerals);
+	return formatTime(now, effectiveTimeFormat(settings), settings.language, settings.useGeezNumerals);
 }
 
 export function templateContext(settings: EthiopianCalendarSettings, now = new Date()): TemplateContext {
@@ -21,7 +21,7 @@ export function templateContext(settings: EthiopianCalendarSettings, now = new D
 		language: settings.language,
 		geezNumerals: settings.useGeezNumerals,
 		defaultDateFormat: effectiveDateFormat(settings),
-		defaultTimeFormat: TIME_FORMAT,
+		defaultTimeFormat: effectiveTimeFormat(settings),
 	};
 }
 

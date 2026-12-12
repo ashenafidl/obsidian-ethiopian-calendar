@@ -26,7 +26,7 @@ Type `/` in a note, then start typing the command name, for example `/ethiopian 
 
 Text is inserted at the cursor. If text is selected, only the selection is replaced, the same way Obsidian's core "Insert current date" works. The editor commands only appear while a Markdown editor is active.
 
-Output follows the **Date format**, **Language** and **Use Ge'ez numerals** settings. Time is always Ethiopian 12-hour time (`hh:mm A`).
+Output follows the **Date format**, **Language** and **Use Ge'ez numerals** settings. Time is always Ethiopian 12-hour time (`hh:mm A`), or `h:m A` in Ge'ez numerals when **Use Ge'ez numerals** is on (for example `፰:፴፭ ከሰዓት`; zero is written `_`).
 
 ## Template variables
 
@@ -36,7 +36,7 @@ Write these placeholders in any note or template, then run **Replace Ethiopian t
 | --- | --- | --- |
 | `{{ethiopianDate}}` | `Meskerem 8, 2019` | Current Ethiopian date, in your configured date format and language |
 | `{{ethiopianDate:YYYY-MM-DD}}` | `2019-01-08` | Current Ethiopian date with a custom format |
-| `{{ethiopianTime}}` | `08:35 ከሰዓት` | Current time in Ethiopian 12-hour time (`hh:mm A`) |
+| `{{ethiopianTime}}` | `08:35 ከሰዓት` | Current time in Ethiopian 12-hour time (`hh:mm A`), or `h:m A` in Ge'ez numerals when **Use Ge'ez numerals** is on (for example `፰:፴፭ ከሰዓት`; zero is written `_`) |
 | `{{ethiopianTime:HH:mm}}` | `14:35` | Current time with a custom format |
 | `{{ethiopianTime:hh:mm A}}` | `08:35 ከሰዓት` | Current Ethiopian time (hours counted from 6:00) |
 

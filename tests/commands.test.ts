@@ -4,6 +4,7 @@ import {
 	currentEthiopianDateText,
 	currentTimeText,
 	insertAtCursor,
+	templateContext,
 } from '../src/commands/insert';
 import { DEFAULT_SETTINGS, normalizeSettings } from '../src/settings';
 
@@ -33,7 +34,10 @@ describe('insert commands', () => {
 		const s = { ...DEFAULT_SETTINGS, language: 'amharic' as const, datePreset: 'YYYY-MM-DD' };
 		expect(currentEthiopianDateText(s, now)).toBe('2019-01-08');
 		expect(currentTimeText(s, now)).toBe('08:35 ከሰዓት');
-		expect(currentTimeText({ ...s, useGeezNumerals: true }, now)).toBe('08:35 ከሰዓት');
+		expect(currentTimeText({ ...s, useGeezNumerals: true }, now)).toBe('፰:፴፭ ከሰዓት');
+		expect(currentTimeText({ ...DEFAULT_SETTINGS, useGeezNumerals: true }, new Date(2026, 0, 1, 6, 0))).toBe('፲፪:_ morning');
+		expect(templateContext({ ...DEFAULT_SETTINGS, useGeezNumerals: true }, now).defaultTimeFormat).toBe('h:m A');
+		expect(templateContext(DEFAULT_SETTINGS, now).defaultTimeFormat).toBe('hh:mm A');
 		const custom = { ...DEFAULT_SETTINGS, datePreset: 'custom', customDateFormat: 'dddd D MMMM' };
 		expect(currentEthiopianDateText(custom, now)).toBe('Friday 8 Meskerem');
 	});

@@ -116,6 +116,7 @@ describe('formatTime', () => {
 	it('uses Ge’ez numerals for unpadded tokens when enabled', () => {
 		expect(formatTime(afternoon, 'h:m A', 'amharic', true)).toBe('፰:፴፭ ከሰዓት');
 		expect(formatTime(afternoon, 'HH:mm', 'amharic', true)).toBe('14:35');
+		expect(formatTime(new Date(2026, 0, 1, 6, 0), 'h:m A', 'amharic', true)).toBe('፲፪:_ ጠዋት');
 	});
 
 	it('keeps bracketed literals', () => {

@@ -75,7 +75,7 @@ export class EthiopianCalendarSettingTab extends PluginSettingTab {
 			},
 			{
 				name: 'Use Ge’ez numerals',
-				desc: 'Show years, months, days and times in Ge’ez numerals (፳፻፲፱) instead of Arabic numerals. Padded tokens such as DD and HH stay Arabic.',
+				desc: 'Show numbers in Ge’ez numerals (፳፻፲፱) instead of Arabic numerals, including inserted times. Padded tokens such as DD stay Arabic.',
 				aliases: ['Geez', 'Ethiopic numbers', 'ግዕዝ'],
 				control: { type: 'toggle', key: 'useGeezNumerals', defaultValue: DEFAULT_SETTINGS.useGeezNumerals },
 			},

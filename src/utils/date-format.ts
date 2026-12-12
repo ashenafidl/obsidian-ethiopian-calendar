@@ -60,9 +60,13 @@ export function ethiopianMonthName(month: number, language: DisplayLanguage): st
 	return monthNames[kenatLang(language)][month - 1] ?? '';
 }
 
+/** Ge'ez numerals have no zero; Kenat's own time formatter writes it as `_` (zeroAsDash). */
+export const GEEZ_ZERO = '_';
+
 /** Renders a number in Arabic or Ge'ez numerals. */
 export function displayNumber(n: number, geezNumerals: boolean): string {
-	return geezNumerals ? toGeez(n) : String(n);
+	if (!geezNumerals) return String(n);
+	return n === 0 ? GEEZ_ZERO : toGeez(n);
 }
 
 const pad = (n: number, width = 2): string => String(n).padStart(width, '0');

@@ -4,8 +4,10 @@ export const CUSTOM_PRESET = 'custom';
 
 export const DATE_PRESETS: readonly string[] = ['MMMM D, YYYY', 'dddd, MMMM D, YYYY', 'D MMMM YYYY', 'YYYY-MM-DD', 'DD/MM/YYYY'];
 
-/** Time is always Ethiopian 12-hour time, e.g. 08:35 ከሰዓት. */
+/** Time is always Ethiopian 12-hour time: 08:35 ከሰዓት, or ፰:፴፭ ከሰዓት with Ge'ez numerals. */
 export const TIME_FORMAT = 'hh:mm A';
+/** Unpadded, because padded tokens always stay Arabic. */
+export const GEEZ_TIME_FORMAT = 'h:m A';
 
 export interface EthiopianCalendarSettings {
 	language: DisplayLanguage;
@@ -57,4 +59,8 @@ export function normalizeSettings(raw: unknown): EthiopianCalendarSettings {
 
 export function effectiveDateFormat(s: EthiopianCalendarSettings): string {
 	return s.datePreset === CUSTOM_PRESET ? s.customDateFormat : s.datePreset;
+}
+
+export function effectiveTimeFormat(s: EthiopianCalendarSettings): string {
+	return s.useGeezNumerals ? GEEZ_TIME_FORMAT : TIME_FORMAT;
 }
