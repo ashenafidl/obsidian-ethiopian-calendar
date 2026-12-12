@@ -10,12 +10,17 @@ import { templateContext } from './commands/insert';
 import type { EthiopianCalendarSettings } from './settings';
 import { type SimpleDate, dateForEthiopianDay, toGregorian } from './utils/date-format';
 import { resolveTemplate, scanTemplate } from './utils/template';
-import type { Moment } from 'moment';
+
+type Moment = moment.Moment;
+
+const createMoment = moment as unknown as (
+	config: moment.MomentInput,
+) => moment.Moment;
 
 function momentFor(eth: SimpleDate): Moment {
 	const g = toGregorian(eth);
 
-	return moment({
+	return createMoment({
 		year: g.year,
 		month: g.month - 1,
 		day: g.day,
