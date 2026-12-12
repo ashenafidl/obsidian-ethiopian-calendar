@@ -10,13 +10,19 @@ import { templateContext } from './commands/insert';
 import type { EthiopianCalendarSettings } from './settings';
 import { type SimpleDate, dateForEthiopianDay, toGregorian } from './utils/date-format';
 import { resolveTemplate, scanTemplate } from './utils/template';
+import type { Moment } from 'moment';
 
-function momentFor(eth: SimpleDate) {
+function momentFor(eth: SimpleDate): Moment {
 	const g = toGregorian(eth);
-	return moment({ year: g.year, month: g.month - 1, day: g.day });
+
+	return moment({
+		year: g.year,
+		month: g.month - 1,
+		day: g.day,
+	});
 }
 
-function findDailyNote(date: ReturnType<typeof moment>): TFile | null {
+function findDailyNote(date: Moment): TFile | null {
 	try {
 		return getDailyNote(date, getAllDailyNotes());
 	} catch (e) {
@@ -62,7 +68,7 @@ function createOnce(
 	app: App,
 	eth: SimpleDate,
 	settings: EthiopianCalendarSettings,
-	date: ReturnType<typeof moment>,
+	date: Moment,
 ): Promise<TFile | null> {
 	const key = date.format('YYYY-MM-DD');
 	let pending = pendingCreations.get(key);
