@@ -17,8 +17,8 @@ function presetLabel(format: string, s: EthiopianCalendarSettings): string {
 	return formatEthiopianDate(EXAMPLE_DATE, format, s.language, s.useGeezNumerals);
 }
 
-/** Placeholder of the custom date format field, used to find it in `input` events. */
-const CUSTOM_DATE_PLACEHOLDER = 'YYYY-MM-DD';
+/** Marks the custom date format row so its input can be found in `input` events. */
+const CUSTOM_DATE_FIELD = 'custom-date-format';
 
 const WEEKDAY_OPTIONS: Record<string, string> = {
 	'0': 'Sunday',
@@ -47,7 +47,9 @@ export class EthiopianCalendarSettingTab extends PluginSettingTab {
 		// Text controls only save when committed; preview the custom format as it is typed.
 		plugin.registerDomEvent(this.containerEl, 'input', (evt) => {
 			const input = evt.target;
-			if (!(input instanceof HTMLInputElement) || input.placeholder !== CUSTOM_DATE_PLACEHOLDER) return;
+			if (!(input instanceof HTMLInputElement)) return;
+			const row = input.closest('.setting-item');
+			if (!row?.querySelector(`[data-ethcal-field="${CUSTOM_DATE_FIELD}"]`)) return;
 			if (input.value.trim() !== '') this.refreshPreviews({ ...this.plugin.settings, customDateFormat: input.value });
 		});
 	}
@@ -97,13 +99,18 @@ export class EthiopianCalendarSettingTab extends PluginSettingTab {
 					},
 					{
 						name: 'Custom date format',
-						desc: 'Tokens: YYYY, YY, MMMM, MM, M, DD, D, dddd, ddd. Wrap literal text in [brackets].',
+						desc: createFragment((f) => {
+							f.createSpan({
+								text: 'Tokens: YYYY, YY, MMMM, MM, M, DD, D, dddd, ddd. Wrap literal text in [brackets].',
+								attr: { 'data-ethcal-field': CUSTOM_DATE_FIELD },
+							});
+						}),
 						visible: () => settings().datePreset === CUSTOM_PRESET,
 						control: {
 							type: 'text',
 							key: 'customDateFormat',
 							defaultValue: DEFAULT_SETTINGS.customDateFormat,
-							placeholder: CUSTOM_DATE_PLACEHOLDER,
+							placeholder: 'YYYY-MM-DD',
 							validate: requireFormat,
 						},
 					},
