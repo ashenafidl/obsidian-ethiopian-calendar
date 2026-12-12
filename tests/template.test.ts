@@ -63,3 +63,31 @@ describe('scanTemplate', () => {
 		expect(replacements).toHaveLength(1);
 	});
 });
+
+describe('date offsets', () => {
+	it('shifts by days, weeks, months and years', () => {
+		expect(resolveTemplate('{{ethiopianDate+1d}}', ctx)).toBe('Meskerem 9, 2019');
+		expect(resolveTemplate('{{ethiopianDate+1w}}', ctx)).toBe('Meskerem 15, 2019');
+		expect(resolveTemplate('{{ethiopianDate+1m:MMMM}}', ctx)).toBe('Tikimt');
+		expect(resolveTemplate('{{ethiopianDate+1y:YYYY}}', ctx)).toBe('2020');
+	});
+
+	it('counts backwards across Pagume', () => {
+		expect(resolveTemplate('{{ethiopianDate-8d:YYYY-MM-DD}}', ctx)).toBe('2018-13-05');
+	});
+
+	it('keeps whitespace tolerance', () => {
+		expect(resolveTemplate('{{ ethiopianDate+1d:YYYY }}', ctx)).toBe('2019');
+	});
+
+	it('reports offsets on ethiopianTime as unknown', () => {
+		expect(scanTemplate('{{ethiopianTime+1d}}', ctx).unknown).toEqual(['{{ethiopianTime+1d}}']);
+	});
+
+	it('reports from/to of the whole placeholder', () => {
+		const text = 'a {{ethiopianDate+1d:YYYY}} b';
+		const { replacements } = scanTemplate(text, ctx);
+		expect(replacements).toEqual([{ from: 2, to: 27, value: '2019' }]);
+		expect(text.slice(2, 27)).toBe('{{ethiopianDate+1d:YYYY}}');
+	});
+});

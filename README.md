@@ -36,6 +36,8 @@ Write these placeholders in any note or template, then run **Replace Ethiopian t
 | --- | --- | --- |
 | `{{ethiopianDate}}` | `Meskerem 8, 2019` | Current Ethiopian date, in your configured date format and language |
 | `{{ethiopianDate:YYYY-MM-DD}}` | `2019-01-08` | Current Ethiopian date with a custom format |
+| `{{ethiopianDate+1d}}` | `Meskerem 9, 2019` | Tomorrow's Ethiopian date. Offsets: `d` days, `w` weeks, `m` Ethiopian months, `y` Ethiopian years; use `-` to go back |
+| `{{ethiopianDate-1m:MMMM YYYY}}` | `Pagume 2018` | One Ethiopian month earlier, with a custom format. A day that doesn't exist in the target month is clamped (Meskerem 8 minus one month lands in Pagume, which has only 5 or 6 days) |
 | `{{ethiopianTime}}` | `08:35 ከሰዓት` | Current time in Ethiopian 12-hour time (`hh:mm A`), or `h:m A` in Ge'ez numerals when **Use Ge'ez numerals** is on (for example `፰:፴፭ ከሰዓት`; zero is written `_`) |
 | `{{ethiopianTime:HH:mm}}` | `14:35` | Current time with a custom format |
 | `{{ethiopianTime:hh:mm A}}` | `08:35 ከሰዓት` | Current Ethiopian time (hours counted from 6:00) |

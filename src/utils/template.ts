@@ -1,4 +1,5 @@
-import { type DisplayLanguage, formatEthiopianDate, formatTime, toEthiopian } from './date-format';
+import { shiftDays, shiftMonths, shiftYears } from './calendar';
+import { type DisplayLanguage, type SimpleDate, formatEthiopianDate, formatTime, toEthiopian } from './date-format';
 
 export interface TemplateContext {
 	now: Date;
@@ -22,17 +23,43 @@ export interface TemplateScan {
 	unknown: string[];
 }
 
-/** Matches `{{name}}` or `{{name:format}}`; the format may itself contain colons. */
-const PLACEHOLDER = /\{\{\s*([A-Za-z][\w-]*)(?::([^}]*))?\s*\}\}/g;
+/** Matches `{{name}}`, `{{name:format}}` and `{{name+1d:format}}`; the format may itself contain colons. */
+const PLACEHOLDER = /\{\{\s*([A-Za-z]\w*)(?:([+-])(\d+)([dwmy]))?(?::([^}]*))?\s*\}\}/g;
+
+interface DateOffset {
+	delta: number;
+	unit: 'd' | 'w' | 'm' | 'y';
+}
 
 export const SUPPORTED_VARIABLES = ['ethiopianDate', 'ethiopianTime'] as const;
 
-function renderVariable(name: string, format: string | undefined, ctx: TemplateContext): string | null {
+function shiftDate(date: SimpleDate, offset: DateOffset): SimpleDate {
+	switch (offset.unit) {
+		case 'd':
+			return shiftDays(date, offset.delta);
+		case 'w':
+			return shiftDays(date, offset.delta * 7);
+		case 'm':
+			return shiftMonths(date, offset.delta);
+		case 'y':
+			return shiftYears(date, offset.delta);
+	}
+}
+
+function renderVariable(
+	name: string,
+	format: string | undefined,
+	offset: DateOffset | undefined,
+	ctx: TemplateContext,
+): string | null {
 	const fmt = format?.trim();
 	switch (name) {
-		case 'ethiopianDate':
-			return formatEthiopianDate(toEthiopian(ctx.now), fmt || ctx.defaultDateFormat, ctx.language, ctx.geezNumerals);
+		case 'ethiopianDate': {
+			const date = toEthiopian(ctx.now);
+			return formatEthiopianDate(offset ? shiftDate(date, offset) : date, fmt || ctx.defaultDateFormat, ctx.language, ctx.geezNumerals);
+		}
 		case 'ethiopianTime':
+			if (offset) return null;
 			return formatTime(ctx.now, fmt || ctx.defaultTimeFormat, ctx.language, ctx.geezNumerals);
 		default:
 			return null;
@@ -44,8 +71,11 @@ export function scanTemplate(text: string, ctx: TemplateContext): TemplateScan {
 	const replacements: TemplateReplacement[] = [];
 	const unknown: string[] = [];
 	for (const match of text.matchAll(PLACEHOLDER)) {
-		const [raw, name = '', format] = match;
-		const value = renderVariable(name, format, ctx);
+		const [raw, name = '', sign, amount, unit, format] = match;
+		const offset: DateOffset | undefined = sign
+			? { delta: (sign === '-' ? -1 : 1) * Number(amount), unit: unit as DateOffset['unit'] }
+			: undefined;
+		const value = renderVariable(name, format, offset, ctx);
 		if (value === null) {
 			// Other plugins' variables (e.g. core {{date}}) are none of our business;
 			// only report names that look like a typo of ours.
