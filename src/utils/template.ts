@@ -28,11 +28,12 @@ const PLACEHOLDER = /\{\{\s*([A-Za-z][\w-]*)(?::([^}]*))?\s*\}\}/g;
 export const SUPPORTED_VARIABLES = ['ethiopianDate', 'ethiopianTime'] as const;
 
 function renderVariable(name: string, format: string | undefined, ctx: TemplateContext): string | null {
+	const fmt = format?.trim();
 	switch (name) {
 		case 'ethiopianDate':
-			return formatEthiopianDate(toEthiopian(ctx.now), format || ctx.defaultDateFormat, ctx.language, ctx.geezNumerals);
+			return formatEthiopianDate(toEthiopian(ctx.now), fmt || ctx.defaultDateFormat, ctx.language, ctx.geezNumerals);
 		case 'ethiopianTime':
-			return formatTime(ctx.now, format || ctx.defaultTimeFormat, ctx.language, ctx.geezNumerals);
+			return formatTime(ctx.now, fmt || ctx.defaultTimeFormat, ctx.language, ctx.geezNumerals);
 		default:
 			return null;
 	}

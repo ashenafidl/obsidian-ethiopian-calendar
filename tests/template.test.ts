@@ -37,6 +37,12 @@ describe('resolveTemplate', () => {
 		expect(resolveTemplate('{{ethiopianDate:}}', ctx)).toBe('Meskerem 8, 2019');
 	});
 
+	it('ignores whitespace around the format', () => {
+		expect(resolveTemplate('{{ ethiopianDate:YYYY }}', ctx)).toBe('2019');
+		expect(resolveTemplate('{{ethiopianDate: YYYY-MM-DD }}', ctx)).toBe('2019-01-08');
+		expect(resolveTemplate('{{ethiopianDate:   }}', ctx)).toBe('Meskerem 8, 2019');
+	});
+
 	it('leaves other and unknown variables unchanged', () => {
 		const text = '{{date}} {{title}} {{ethiopianDat}} {ethiopianDate}';
 		expect(resolveTemplate(text, ctx)).toBe(text);
