@@ -55,6 +55,28 @@ async function resolveEthiopianVariables(app: App, file: TFile, eth: SimpleDate,
 	});
 }
 
+/** Creations in progress, so repeated clicks on a day share one note instead of racing to create it. */
+const pendingCreations = new Map<string, Promise<TFile | null>>();
+
+function createOnce(
+	app: App,
+	eth: SimpleDate,
+	settings: EthiopianCalendarSettings,
+	date: ReturnType<typeof moment>,
+): Promise<TFile | null> {
+	const key = date.format('YYYY-MM-DD');
+	let pending = pendingCreations.get(key);
+	if (!pending) {
+		pending = (async () => {
+			const file = (await createDailyNote(date)) ?? null;
+			if (file) await resolveEthiopianVariables(app, file, eth, settings);
+			return file;
+		})().finally(() => pendingCreations.delete(key));
+		pendingCreations.set(key, pending);
+	}
+	return pending;
+}
+
 /**
  * Opens the daily note for an Ethiopian day, creating it first from the user's
  * Daily notes (or Periodic Notes) folder, format and template if it doesn't exist.
@@ -73,9 +95,8 @@ export async function openDailyNote(
 	const date = momentFor(eth);
 	let file = findDailyNote(date);
 	if (!file) {
-		file = (await createDailyNote(date)) ?? null;
+		file = await createOnce(app, eth, settings, date);
 		if (!file) return; // The library already showed a notice.
-		await resolveEthiopianVariables(app, file, eth, settings);
 	}
 
 	let leaf = app.workspace.getLeaf(paneType);
